@@ -1,0 +1,5 @@
+*.aux
+*.export.md
+*.export.txt
+*.log
+*.pdf

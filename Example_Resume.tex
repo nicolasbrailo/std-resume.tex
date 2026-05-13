@@ -1,0 +1,141 @@
+\documentclass[10pt]{article}
+
+% Identity / metadata needed by template (PDF metadata, title, footer, etc.)
+\newcommand{\myName}{Derek Efficiency}
+\newcommand{\myEmail}{derekefficiency@example.com}
+\newcommand{\myGithub}{derekefficiency}
+\newcommand{\myLinkedin}{derekefficiency}
+\newcommand{\myKeywords}{Synergy alignment, Paradigm implementation, Red stapler accountability, Workflow harmonization}
+
+\input{std::resume.tex}
+
+%====== DOC OPTIONS ======
+\newtoggle{showExtendedPersonalInfo}
+%\toggletrue{showExtendedPersonalInfo}
+\togglefalse{showExtendedPersonalInfo}
+
+\newtoggle{showEducation}
+\toggletrue{showEducation}
+%\togglefalse{showEducation}
+
+\newtoggle{showPhoneNumber}
+\toggletrue{showPhoneNumber}
+%\togglefalse{showPhoneNumber}
+
+\begin{document}
+
+
+%====== TITLE ======
+\rside{
+  \fontsize{36}{12}\fontseries{medium}\selectfont
+  \color{accent}\myName
+}
+\hzrule{}
+
+\begin{center}
+  \mkEmail{\myEmail}\;\textbar\;
+  \iftoggle{showPhoneNumber} {
+    \mkTel{+123 (0) 456 789}\;\textbar\;
+  }{} % showPhoneNumber
+  \mkLocation{R'lyeh}
+  \\
+  \mkBlog{https://example.net}{Portfolio}\;\textbar\;
+  \mkGithub{derekefficiency}{GitHub}\;\textbar\;
+  \mkLinkedin{derekefficiency}{LinkedIn}
+  \iftoggle{showExtendedPersonalInfo}{
+    \\
+    \mkBirth{1970-01-01T00:00:00Z}\;\textbar\;
+  }{} % showExtendedPersonalInfo
+\end{center}
+
+\begin{introQuote}
+  \rmfamily
+  Donec venenatis elementum metus quis ultrices. Cras nibh ante, hendrerit sed sapien quis, ullamcorper convallis dolor.
+  Phasellus fermentum non massa et molestie. Nulla varius urna ac ultricies luctus. Cras et nunc erat. Ut fermentum arcu
+  non augue dignissim, ut aliquet lacus cursus. Fusce massa dui, hendrerit vitae lobortis vel, varius quis neque.
+\end{introQuote}
+
+
+\section{Experience}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\experienceSubsection
+  {Veridian Dynamics}{https://example.com}{Head of R\&D}
+  {R'lyeh}{2020}{2025}
+
+\experienceLede{
+  Sed non tincidunt lacus, in faucibus neque. Aliquam ullamcorper aliquam arcu eget lacinia. Donec vel vulputate dui.
+  Ut sit amet auctor mauris, malesuada elementum arcu.
+}
+
+\begin{itemize}
+  \item Ut sed nibh eget eros tempor laoreet.
+  \item Integer sit amet nunc eget sem varius laoreet ut mollis ex.
+  \item Aenean ac ligula vel magna laoreet tincidunt.
+  \item Proin vehicula quam nec porta commodo.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\experienceSubsection
+  {Initech}{https://www.example.com}{Printer repair person}
+  {Kadath}{2010}{2020}
+
+\experienceLede{
+  Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec porttitor semper posuere. Sed id tortor congue,
+  pellentesque ex id, condimentum neque. Phasellus condimentum felis non ipsum ornare egestas. Sed vel luctus erat.
+  Mauris vel elit eget libero suscipit consequat a id tellus. Maecenas quis maximus nisi, in finibus dui.
+}
+
+
+\experienceSubsubsection{Printer repair specialist I}{2015-2020}
+\mklink{https://www.example.com}{Class aptent taciti} sociosqu ad litora torquent per conubia nostra, per inceptos
+himenaeos. Maecenas hendrerit justo sit amet tempor dictum. Fusce eu volutpat elit. Vivamus sodales malesuada risus, et
+vestibulum libero ornare quis. Donec rhoncus lectus vitae dapibus posuere. Sed dolor est, commodo et imperdiet non,
+sodales porta mauris.
+
+\begin{itemize}
+  \item Fusce in odio sit amet odio gravida laoreet a blandit libero.
+  \item In egestas magna in sem auctor auctor.
+  \item In sed mi eget dui placerat euismod.
+  \item Curabitur eget ante efficitur, venenatis orci at, porttitor mi.
+  \item Aenean vel dui sed nulla consectetur commodo ultricies vel eros.
+\end{itemize}
+
+\experienceSubsubsection{Printer repair associate}{2010-2015}
+Vivamus eu lacus euismod, vulputate elit in, egestas ligula. Nullam tincidunt non est non consectetur. Sed venenatis
+nunc eget commodo volutpat. Nunc at purus at dolor ultrices congue. Integer lacinia risus ante, rhoncus elementum ipsum
+commodo sed. In semper congue pellentesque.
+
+\begin{itemize}
+  \item Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+  \item Cras at urna ac tortor dictum facilisis eu sit amet metus.
+  \item Aliquam viverra ex et venenatis iaculis.
+  \item Suspendisse vel ligula quis libero sagittis cursus.
+  \item Maecenas aliquet erat eget pellentesque bibendum.
+\end{itemize}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\iftoggle{showEducation} {
+  \section{Education}
+  \begin{description}
+    \item [Donec fringilla] lectus eu lectus malesuada, id laoreet dui maximus.
+    \item [Maecenas vel] nibh dignissim, volutpat erat et, finibus felis.
+    \item [Aenean] sit amet neque ultrices, pharetra metus nec, fermentum eros.
+  \end{description}
+}{}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Open source}
+Nunc at purus at dolor ultrices congue. Integer lacinia risus ante, rhoncus elementum ipsum commodo sed. In semper
+congue pellentesque. Aenean quam enim, sagittis vitae malesuada laoreet, fringilla sed felis. Praesent porttitor
+tincidunt porta. Donec porttitor venenatis ex, ac dignissim velit laoreet id.
+
+\subsubsection{Projects}
+\begin{description}
+  \item [Pellentesque vestibulum] mauris eget diam blandit, vitae tempus metus suscipit.
+  \item [Curabitur] hendrerit neque eget quam laoreet tempor.
+  \item [Nam at metus sed] tortor suscipit consequat eu et turpis.
+\end{description}
+
+\end{document}

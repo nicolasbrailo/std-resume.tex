@@ -1,0 +1,191 @@
+% Somewhat based on https://github.com/subidit/rover-resume
+
+\usepackage{graphicx}                    % for custom raster/vector icons
+\usepackage[a4paper,margin=.6in,bottom=.8in]{geometry}
+\usepackage[bookmarks=false,hidelinks]{hyperref}
+\usepackage{accsupp}                     % control text extracted from PDF (replace icon glyphs)
+\usepackage{embedfile}                   % embed the markdown export inside the PDF
+\usepackage[sfdefault,semibold]{plex-sans}
+\usepackage{plex-serif}                  % for the intro quote
+\usepackage[skins]{tcolorbox}            % tinted panel for intro bio
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{fontawesome5}
+\usepackage{lastpage}
+\usepackage{multicol}
+\usepackage{soul}
+\usepackage[normalem]{ulem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{xhfill}
+\usepackage{xstring}                     % string ops for \maybeStripMonth
+
+
+% General document style
+% Palette — edit hex values to retune the document
+\definecolor{accent}{HTML}{141E61}     % primary: deep navy (headings, names, structural)
+\definecolor{colorLink}{HTML}{2C6E7F}  % secondary: muted teal (all hyperlinks)
+\definecolor{warmAccent}{HTML}{8B5A2B} % tertiary: cognac (sparing warm accents)
+
+\setcounter{secnumdepth}{0}
+\pdfgentounicode=1
+\emergencystretch=3em
+\linespread{1.15}
+\setlength{\parskip}{0.4em}
+
+%====== LIST FORMATTING ======
+% Bullet: stylized faSquare for pdf, extracted as • (UTF-16BE with BOM) when converting to txt
+\setlist[itemize]{itemsep=2pt, left=4pt..1.5em, label=\textcolor{accent}{\axreplaceUTF{FEFF2022}{\scriptsize\faSquare}}, before=\small\color{black!85}}
+\setlist[enumerate]{left=0pt..1.5em}
+\setlist[description]{itemsep=1pt}
+
+%====== TITLE FORMATTING ======
+\titlespacing{\section}{0pt}{*4}{*1}
+\titlespacing{\subsection}{0pt}{*3}{*0}
+\titlespacing{\subsubsection}{0pt}{*2}{*0}
+\titleformat{\section}{\large\bfseries\color{accent}\uppercase}{}{}{\midrule}
+\titleformat*{\subsection}{\large\bfseries\scshape}
+\titleformat*{\subsubsection}{\bfseries\color{accent}}
+
+
+%====== ACCESSIBILITY HELPERS (text-extraction overrides) ======
+% Hide a glyph from extracted text (used for purely decorative icons)
+\DeclareRobustCommand{\axsilent}[1]{\BeginAccSupp{ActualText={}}#1\EndAccSupp{}}
+% Replace a glyph with semantic text when extracted (e.g. icon -> "Email: ")
+\DeclareRobustCommand{\axreplace}[2]{\BeginAccSupp{ActualText={#1}}#2\EndAccSupp{}}
+% Replace a glyph with a non-ASCII Unicode char; arg #1 is hex (UTF-16BE, prefix FEFF for BOM)
+\DeclareRobustCommand{\axreplaceUTF}[2]{\BeginAccSupp{method=hex,unicode,ActualText={#1}}#2\EndAccSupp{}}
+
+%====== CUSTOM COMMANDS ======
+\newcommand{\midrule}[1]{
+  \leavevmode
+  \xrfill[.5ex]{1pt}[accent]~\so{#1}~\xrfill[.5ex]{1pt}[accent]
+}
+
+\newcommand{\aux}[1]{
+  $|$ \space {\normalfont\itshape #1}%
+}
+
+% Pull block to the right with accent colour
+\newcommand{\rside}[1]{
+  \hfill {\normalfont\color{accent} #1}%
+}
+
+% Tight horizontal divider filling the width of the page
+\newcommand{\hzrule}[0]{
+  \par \vskip-6pt
+  \noindent\xrfill[.5ex]{1pt}[warmAccent]
+}
+
+% Tinted panel for the intro bio block
+\newtcolorbox{introQuote}{
+  colback=accent!5,
+  colframe=black!60,
+  boxrule=0.4pt,
+  arc=4pt,
+  left=10pt, right=10pt, top=6pt, bottom=6pt,
+  before skip=4pt, after skip=4pt,
+}
+
+% Thin gray separator, used between experience entries
+\newcommand{\expRule}{%
+  \par\noindent\textcolor{black!30}{\rule{\linewidth}{0.3pt}}\par
+}
+
+% Icon showing a link opens externally
+\newcommand{\extlinkicon}{
+  \axsilent{\color{warmAccent}{\footnotesize\raisebox{1pt}{\faIcon{external-link-alt}}}}
+}
+
+% HTML styled link
+\newcommand{\mklink}[2] {\textcolor{colorLink}{\uline{\href{#1}{#2\extlinkicon}}}}
+
+\newcommand{\mkEmail}[1]       {\textcolor{colorLink}{ \href{mailto:#1}{{\color{accent}\axreplace{Email: }{\faEnvelope}} #1}}}
+\newcommand{\mkTel}[1]         {\textcolor{colorLink}{ \href{tel:#1}{{\color{accent}\axreplace{Phone: }{\faPhone}} #1}}}
+\newcommand{\mkGithub}[2]      {\textcolor{colorLink}{ \href{https://github.com/#1}{{\color{accent}\axreplace{GitHub: }{\faGithub}} #2}}}
+\newcommand{\mkLinkedin}[2]    {\textcolor{colorLink}{ \href{https://www.linkedin.com/in/#1}{{\color{accent}\axreplace{LinkedIn: }{\faLinkedin}} #2}}}
+\newcommand{\mkLocation}[1]    {{\color{accent}\axreplace{Location: }{\faMapPin}}       {#1}}
+\newcommand{\mkBirth}[1]       {{\color{accent}\axreplace{Date of birth: }{\faBirthdayCake}} {#1}}
+\newcommand{\mkNationality}[1] {{\color{accent}\axreplace{Nationality: }{\faPassport}}     {#1}}
+\newcommand{\mkBlog}[2]        {\textcolor{colorLink}{ \href{#1}{{\color{accent}\axreplace{Blog: }{\faBook}} #2}}}
+
+
+\newif\iffirstExperience
+\firstExperiencetrue
+
+% Base form: just a free-form title. Owns the shared visual style (size + color)
+% and the inter-entry rule, so spacing/look stays consistent across variants.
+% Use this directly for one-off entries (e.g. a compressed "Past experience" block).
+\newcommand{\experienceSubsectionBase}[1]{%
+  \iffirstExperience\firstExperiencefalse\else\expRule\fi
+  \subsection{\Large\color{accent}#1}%
+}
+
+% Full form. Args: {Company}{URL}{Role}{Location}{StartMonth}{StartYear}{EndMonth}{EndYear}
+% Leave Month empty for "Present" or year-only entries.
+% Size hierarchy: company stays at \Large (from base); role drops to \large;
+% dates drop to \normalsize via \rside.
+\newcommand{\experienceSubsection}[6]{%
+  \experienceSubsectionBase{%
+    \href{#2}{#1\,\extlinkicon}%
+    {\large, #3%
+    \normalsize{ \rside{\scshape {#4} (%
+      #5 - #6%
+    )} }}%
+  }%
+}
+
+% Lede paragraph that follows an \experienceSubsection. Serif + italic + muted
+% to read as a magazine-style intro, distinct from the sans bullet items below.
+\newcommand{\experienceLede}[1]{{\rmfamily\itshape\color{black!85}#1}\par}
+
+\NewDocumentCommand{\experienceSubsubsection}{m g}{
+  \addvspace{8pt}
+  \IfNoValueTF{#2}
+    {\subsubsection{#1}}
+    {\subsubsection{\axreplace{#1, #2}{#1 \rside{#2}}}}
+}
+
+
+%====== PDF METADATA (read by LLMs / search engines / ATS) ======
+% Requires \myName and \myKeywords to be defined in the main document before \input.
+\hypersetup{
+  pdftitle={\myName{} --- Resume},
+  pdfauthor={\myName},
+  pdfsubject={Curriculum Vitae},
+  pdfkeywords={\myKeywords},
+}
+
+% Attach the markdown export so ATS/LLM tooling can read structured content.
+% \jobname is the basename of the main .tex file (e.g. "Brailovsky_Nico_Resume"),
+% so this stays correct if the main file is renamed.
+\AtBeginDocument{%
+  \IfFileExists{\jobname.export.md}{%
+    \embedfile[desc={Machine-readable resume (markdown)},mimetype={text/markdown}]{\jobname.export.md}%
+  }{%
+    \errmessage{std::resume: expected markdown export `\jobname.export.md' not found; build it via `make md' before pdflatex.}%
+  }%
+}
+
+
+%====== FOOTER ======
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+
+% \pagestyle{empty}
+% uncomment previous line to hide page numbering
+
+%====== Footer content ======
+\fancyfoot[C]{%
+  % axsilent: Footer is visible in PDF but invisible to text extractors.
+  \axsilent{%
+    % Locally retint the link/icon palette to grays for the muted footer
+    \small\color{black!50}%
+    {\color{black!75}\faEnvelope}\,\href{mailto:\myEmail}{\myEmail}\;\textbar\;%
+    {\color{black!75}\faGithub}\,\href{https://github.com/\myGithub}{\myGithub}\;\textbar\;%
+    {\color{black!75}\faLinkedin}\,\href{https://www.linkedin.com/in/\myLinkedin}{\myLinkedin}%
+    \;{\color{gray}--- Page~\thepage\ of~\pageref*{LastPage}}%
+  }%
+}
+
